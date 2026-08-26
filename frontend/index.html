@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07131b" />
+  <title>MineSight | Smart Mining Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS: no SRI hash so the stylesheet is not blocked by browser extensions/proxies. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><strong>MINESIGHT</strong><small>COMMAND CENTER</small></div></div>
+      <div class="site-selector" data-site-selector>
+        <button class="site-selector-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="site-dot" aria-hidden="true"></span><span class="site-selector-label"><span>OPERATIONS SITE</span><strong class="site-selector-name">Kalimantan Selatan</strong></span><i aria-hidden="true">⌄</i>
+        </button>
+        <div class="site-selector-list" role="listbox" aria-label="Select operations site"></div>
+      </div>
+      <nav>
+        <p class="nav-label">MAIN MENU</p>
+        <a class="nav-item active" href="#overview" data-section="overview"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-item" href="#production" data-section="production"><span class="nav-icon">▥</span>Production</a>
+        <a class="nav-item" href="#equipment" data-section="equipment"><span class="nav-icon">◈</span>Equipment Fleet</a>
+        <a class="nav-item" href="#safety" data-section="safety"><span class="nav-icon">◇</span>Safety & Health</a>
+        <a class="nav-item" href="#environment" data-section="environment"><span class="nav-icon">♧</span>Environment</a>
+        <a class="nav-item" href="cctv.html"><span class="nav-icon">◉</span>CCTV AI Command<em>Live</em></a>
+        <p class="nav-label second">ANALYTICS</p>
+        <a class="nav-item" href="monitoring.html"><span class="nav-icon">✦</span>Management Insights</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-status">
+  <div class="sync-icon-wrap">
+    <span class="sync-dot"></span>
+    <span class="sync-pulse-ring"></span>
+  </div>
+  <div class="sync-content">
+    <div class="sync-header">
+      <span class="sync-badge">● ONLINE</span>
+      <span class="sync-status-text">All systems operational</span>
+    </div>
+    <div class="sync-time">
+      <span class="sync-time-icon">↻</span>
+      <span id="lastSyncTime">Last sync 14:32:08 WIB</span>
+    </div>
+  </div>
+</div>
+        <div class="user-card"><div class="avatar" id="userAvatar">JD</div><div><strong id="userName">Julian Dewanto</strong><small id="userRole">Control Room Manager</small></div><button class="logout-btn" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out">⏻</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button><div><div class="breadcrumb">COMMAND CENTER <span>/</span> OVERVIEW</div><h1 id="greetingHeading">Good afternoon, Julian <span class="wave">☁</span></h1><p class="subtitle">Here's what's happening across your mining operations today.</p></div>
+        <div class="top-actions">
+          <div class="live-indicator"><span class="live-dot"></span>LIVE DATA<small>Updated just now</small></div>
+          <div class="actions-group">
+            <button class="action-btn" id="themeToggle" title="Toggle dark/light mode"><span class="theme-icon">☀</span></button>
+            <span class="actions-divider"></span>
+            <div class="notif-wrapper"><button class="action-btn notif-btn" id="notifBtn" aria-label="Notifications" aria-expanded="false"><span class="notif-icon">🔔</span><b id="notifCount">0</b></button>
+              <div class="notif-dropdown" id="notifDropdown"><div class="notif-header"><h4>Notifications</h4><button id="clearAllNotifs" type="button">Clear all</button></div><div class="notif-list" id="notifList"></div></div>
+            </div>
+          </div>
+          <div class="profile-wrapper"><button class="profile-btn" id="profileBtn" type="button" aria-expanded="false"><span class="profile-initials" id="profileInitials">JD</span><span class="profile-text"><span class="profile-name" id="profileName">Julian Dewanto</span><span class="profile-role" id="profileRole">Control Room Manager</span></span><svg class="profile-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="profile-dropdown" id="profileDropdown"><div class="profile-info"><div class="profile-avatar" id="profileAvatar">JD</div><div><strong id="profileNameDrop">Julian Dewanto</strong><small id="profileRoleDrop">Manager</small></div></div><div class="profile-divider"></div><button class="profile-menu-item" id="profileViewBtn" type="button">👤 Profile</button><button class="profile-menu-item" id="profileSettingsBtn" type="button">⚙ Pengaturan Akun</button><div class="profile-divider"></div><button class="profile-menu-item logout" id="profileLogoutBtn" type="button">⏻ Logout</button></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="status-strip">
+        <div class="strip-label">
+          <div class="status-signal"><span class="signal-icon">⌁</span><span class="signal-pulse"></span></div>
+          <div><strong>OPERATIONAL STATUS</strong><small id="opStatusText">All systems are running normally</small></div>
+        </div>
+        <div class="strip-metrics">
+          <div class="status-metric units-metric"><span class="mini-dot green"></span><div><strong id="unitsTracked">48</strong><small>Units tracked</small></div></div>
+          <div class="status-metric zones-metric"><span class="mini-dot teal"></span><div><strong id="activeZones">4</strong><small>Active zones</small></div></div>
+          <div class="status-metric alerts-metric"><span class="mini-dot amber"></span><div><strong id="openAlerts">3</strong><small>Open alerts</small></div></div>
+        </div>
+        <div class="strip-time"><span class="shift-badge"><i></i> SHIFT 2</span><strong>14:00 — 22:00</strong><small>25 Aug 2026</small></div>
+      </div>
+
+      <section class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Operations at a glance</h2></div><div class="date-filter-wrapper"><button class="date-filter" id="dateFilterBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span>◷</span><span id="dateFilterLabel">Today, 25 Aug 2026</span><b>⌄</b></button><div class="date-picker-popover" id="datePickerPopover" role="dialog" aria-label="Select date range"><div class="date-picker-title">Select time range</div><button type="button" class="date-option active" data-range="today">Today <small>Current shift</small></button><button type="button" class="date-option" data-range="yesterday">Yesterday <small>Previous day</small></button><button type="button" class="date-option" data-range="week">Last 7 days <small>Weekly overview</small></button><button type="button" class="date-option" data-range="month">This month <small>Monthly overview</small></button><label class="custom-date-label" for="customDate">Custom date<input type="date" id="customDate"></label></div></div></section>
+
+      <section class="kpi-grid" id="production">
+        <article class="kpi-card production-card"><div class="card-head"><div><span class="kpi-icon blue">▥</span><span class="card-label">TOTAL PRODUCTION</span></div><span class="kebab">•••</span></div><div class="kpi-value"><strong id="productionValue">8,420</strong><span>Ton</span></div><div class="kpi-foot"><span class="trend up" id="productionTrend">↗ 5.5%</span><span>vs yesterday</span><div class="progress"><i id="productionProgress" style="width:84%"></i></div><small id="productionTarget">84% of daily target</small></div></article>
+        <article class="kpi-card equipment-card" id="equipment"><div class="card-head"><div><span class="kpi-icon orange">◈</span><span class="card-label">EQUIPMENT AVAILABILITY</span></div><span class="kebab">•••</span></div><div class="kpi-value"><strong id="availabilityValue">91.6</strong><span>%</span></div><div class="kpi-foot"><span class="trend up" id="equipTrend">↗ 2.1%</span><span>vs last shift</span><div class="availability-bar"><i id="availabilityBar" style="width:91.6%"></i></div><small><b id="activeUnits">41</b> of 48 units active</small></div></article>
+        <article class="kpi-card safety-card" id="safety"><div class="card-head"><div><span class="kpi-icon green">◇</span><span class="card-label">SAFETY STREAK</span></div><span class="kebab">•••</span></div><div class="kpi-value"><strong id="safetyValue">127</strong><span>Days</span></div><div class="kpi-foot"><span class="trend stable">● On track</span><span>zero lost-time incidents</span><div class="safety-line"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Best streak this year</small></div></article>
+        <article class="kpi-card environment-card" id="environment"><div class="card-head"><div><span class="kpi-icon teal">♧</span><span class="card-label">ENVIRONMENT SCORE</span></div><span class="kebab">•••</span></div><div class="kpi-value"><strong id="environmentValue">96</strong><span>/ 100</span></div><div class="kpi-foot"><span class="trend up teal-text" id="envTrend">↗ 1.8%</span><span>vs last month</span><div class="progress teal-progress"><i id="envProgress" style="width:96%"></i></div><small>Compliance index</small></div></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel production-panel"><div class="panel-head"><div><p class="eyebrow">PRODUCTION PERFORMANCE</p><h3>Daily output</h3></div><div class="legend"><span><i class="legend-blue"></i>Actual</span><span><i class="legend-dashed"></i>Target</span><div class="chart-period-wrap"><button class="select-btn" id="chartPeriodBtn" type="button" aria-expanded="false">This week ⌄</button><div class="chart-period-dropdown" id="chartPeriodDropdown"><button class="chart-period-option active" data-period="week">This week <small>Mon — Sun</small></button><button class="chart-period-option" data-period="today">Today <small>Shift hours</small></button><button class="chart-period-option" data-period="month">This month <small>Weekly breakdown</small></button><button class="chart-period-option" data-period="quarter">This quarter <small>Monthly breakdown</small></button></div></div></div></div><div class="chart-wrap"><div class="y-labels"><span>10k</span><span>7.5k</span><span>5k</span><span>2.5k</span><span>0</span></div><div class="bar-chart" id="productionChart"><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div></div></div><div class="chart-days"><span>Mon<br><b>19 Aug</b></span><span>Tue<br><b>20 Aug</b></span><span>Wed<br><b>21 Aug</b></span><span>Thu<br><b>22 Aug</b></span><span>Fri<br><b>23 Aug</b></span><span>Sat<br><b>24 Aug</b></span><span class="today">Sun<br><b>25 Aug</b></span></div></article>
+        <article class="panel alerts-panel"><div class="panel-head"><div><p class="eyebrow">REQUIRES ATTENTION</p><h3>Live alerts <span class="count-badge" id="alertBadge">3</span></h3></div><button class="text-btn" id="viewAllAlerts">View all <span>→</span></button></div><div class="alert-list" id="alertList"></div><div class="alert-footer">System monitoring 48 assets across 4 zones <span class="footer-live"><i></i> Live</span></div></article>
+      </section>
+
+      <section class="dashboard-grid lower-grid">
+        <article class="panel map-panel"><div class="panel-head"><div><p class="eyebrow">GEO-SPATIAL MONITORING</p><h3>Mining area live map</h3></div><div class="map-actions"><button class="map-filter active" data-filter="all">All zones</button><button class="map-filter" data-filter="equipment">Equipment</button><button class="map-filter" data-filter="alerts">Alerts</button><button class="map-filter" data-filter="geofence">Geofence</button><button class="expand-btn" id="expandMapBtn" title="Expand map">⛶</button></div></div><div id="mineMap" class="mine-map"><div class="map-overlay" id="mapOverlay"><span class="map-live-dot"></span> LIVE TRACKING <small id="mapTimestamp">Updated 14:32:08</small></div><div class="map-legend" id="mapLegend"><span><i class="map-pit"></i>Active pit</span><span><i class="map-route"></i>Haul route</span><span><i class="map-unit"></i>Equipment</span><span><i class="map-alert"></i>Alert</span></div></div><div class="map-footer"><div><span class="legend-status active-status"></span><strong id="mapZones">4</strong><small>Active zones</small></div><div><span class="legend-status unit-status"></span><strong id="mapUnits">41</strong><small>Moving units</small></div><div><span class="legend-status idle-status"></span><strong id="mapIdle">4</strong><small>Idle / parked</small></div><button class="coordinates-btn" id="resetMapBtn">⌖ Reset view</button></div></article>
+        <article class="panel fleet-panel"><div class="panel-head"><div><p class="eyebrow">EQUIPMENT FLEET</p><h3>Fleet status</h3></div><button class="text-btn">Manage fleet <span>→</span></button></div><div class="fleet-donut-wrap"><div class="fleet-donut"><div><strong id="fleetTotal">48</strong><small>Total units</small></div></div><div class="fleet-legend"><div><i class="fleet-green"></i><span>Active</span><strong id="fleetActive">41 <small>85.4%</small></strong></div><div><i class="fleet-blue"></i><span>Idle</span><strong id="fleetIdle">4 <small>8.3%</small></strong></div><div><i class="fleet-gray"></i><span>Maintenance</span><strong id="fleetMaint">3 <small>6.3%</small></strong></div></div></div><div class="fleet-divider"></div><div class="fleet-note"><span class="note-icon">✦</span><div><strong id="fleetNote">Fleet efficiency is up 4.2%</strong><small id="fleetNoteSub">Compared to the previous shift</small></div><span class="trend up">↗</span></div></article>
+      </section>
+
+      <footer class="footer"><span>© 2026 MineSight Operations Platform</span><span><i class="footer-dot"></i> Data connection secure</span><span>v2.4.0 Enterprise</span></footer>
+    </main>
+  </div>
+
+  <!-- Vehicle detail panel (overlay) -->
+  <div class="vehicle-panel" id="vehiclePanel">
+    <div class="vehicle-panel-head"><h3 id="vehiclePanelTitle">Vehicle Detail</h3><button class="vehicle-close-btn" id="vehiclePanelClose">✕</button></div>
+    <div class="vehicle-panel-body" id="vehiclePanelBody"></div>
+  </div>
+
+  <!-- Map expanded overlay -->
+  <div class="map-expanded-overlay" id="mapExpanded"><div class="map-expanded-head"><h3>Mining Area — Full View</h3><button class="vehicle-close-btn" id="mapExpandedClose">✕</button></div><div id="mineMapExpanded" class="mine-map-expanded"></div></div>
+
+  <div class="toast" id="toast"></div>
+  <!-- Leaflet JS: no SRI hash so the script is not blocked by browser extensions/proxies. -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="site-selector.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

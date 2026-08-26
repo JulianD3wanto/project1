@@ -1,0 +1,211 @@
+{
+ "algorithm": "opencv-haar-face-eye",
+ "cameraId": "CAM-004",
+ "video": "../frontend/videos/kabindepan.mp4",
+ "fps": 30.0,
+ "duration": 944.3,
+ "events": [
+  {
+   "time": 8.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 38.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.71,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 72.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 229.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 259.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 289.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 319.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.95,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 349.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 379.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 409.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 439.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 469.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 499.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 529.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.99,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 569.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 615.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 660.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 735.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 771.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  },
+  {
+   "time": 833.0,
+   "cameraId": "CAM-004",
+   "type": "fatigue_alert",
+   "status": "fatigue_alert",
+   "label": "Possible operator fatigue",
+   "confidence": 0.65,
+   "eye_count": 0,
+   "note": "Eyes not detected across consecutive visible-face samples"
+  }
+ ],
+ "total_events": 20,
+ "limitations": "Rear/side views without visible face are not classified as fatigue."
+}

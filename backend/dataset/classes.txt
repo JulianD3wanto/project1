@@ -1,0 +1,4 @@
+excavator
+bucket_filled
+dump_truck
+material_dumped

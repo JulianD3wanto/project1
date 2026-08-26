@@ -1,0 +1,6 @@
+path: C:\Users\Julian\Documents\ProjectCoding\project1\backend\dataset
+train: images/train
+val: images/val
+
+nc: 4
+names: ['excavator', 'bucket_filled', 'dump_truck', 'material_dumped']

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07131b" />
+  <title>MineSight | CCTV AI Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .cctv-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+    .cctv-title h1{font-size:20px;margin:0}.cctv-title p{color:var(--text-muted);font-size:11px;margin:4px 0 0}
+    .cctv-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .cctv-controls button,.cctv-controls select{border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text);border-radius:6px;font-size:10px;padding:7px 11px;font-family:inherit;cursor:pointer;transition:all .15s}
+    .cctv-controls button:hover{background:var(--surface-3)}.cctv-controls button.active-cctv{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .cam-status-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.cam-stat{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border);border-radius:6px;font-size:10px;background:var(--surface-1)}.cam-stat strong{font-family:'DM Mono',monospace;font-size:14px}.cam-stat small{color:var(--text-muted);font-size:9px;display:block}
+    .cam-status-dot{width:6px;height:6px;border-radius:50%;display:inline-block}.cam-status-dot.online{background:var(--green)}.cam-status-dot.degraded{background:var(--amber);animation:pulse-anim 2s infinite}.cam-status-dot.offline{background:var(--red)}
+    .cam-rec{display:flex;align-items:center;gap:3px;font-size:8px;font-weight:700;color:var(--red)}.cam-rec-dot{width:5px;height:5px;border-radius:50%;background:var(--red);animation:rec-blink 1s infinite}@keyframes rec-blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .cctv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}@media(max-width:1100px){.cctv-grid{grid-template-columns:1fr}}@media(max-width:700px){.cctv-grid{grid-template-columns:1fr}}
+    .cam-card{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:all .2s;box-shadow:var(--shadow)}.cam-card:hover{border-color:var(--blue)}.cam-card.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}.cam-card.degraded{border-color:var(--amber)}
+    .cam-video-wrap{position:relative;width:100%;height:330px;padding-top:0;background:#0a0f14;overflow:hidden}.cam-video-wrap video,.cam-video-wrap canvas,.cam-video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.local-video-container{position:absolute;inset:0;width:100%;height:100%}
+    @media(max-width:700px){.cam-video-wrap{height:260px}}
+    .cam-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface-2);border-top:1px solid var(--border)}.cam-head-left{display:flex;align-items:center;gap:8px;min-width:0}.cam-id{font-family:'DM Mono',monospace;font-size:9px;font-weight:700;color:var(--blue);background:rgba(43,127,240,.08);padding:2px 6px;border-radius:3px}.cam-name{font-size:10px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cam-head-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .cam-foot{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:var(--surface-2);border-top:1px solid var(--border)}.cam-zone{font-size:8px;color:var(--text-muted);display:flex;align-items:center;gap:4px}.cam-type-badge{font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px}.cam-type-badge.area{background:rgba(14,170,147,.1);color:var(--cyan)}.cam-type-badge.cabin{background:rgba(245,158,11,.1);color:var(--amber)}.cam-ai-tags{display:flex;gap:3px;flex-wrap:wrap}.cam-ai-tag{font-size:7px;background:var(--surface-4);color:var(--text-muted);padding:1px 4px;border-radius:2px}
+    .crane-counter{position:absolute;top:10px;right:10px;z-index:10;background:rgba(10,15,20,.88);border:2px solid var(--cyan);border-radius:8px;padding:8px 14px;text-align:center;box-shadow:0 0 20px rgba(25,212,174,.15)}.crane-label{display:block;font-size:7px;color:var(--cyan);font-weight:800;letter-spacing:.7px}.crane-count{display:block;font-family:'DM Mono',monospace;font-size:32px;font-weight:700;color:#fff;line-height:1.1;transition:transform .2s,color .2s}.crane-sublabel{display:block;font-size:7px;color:var(--text-muted)}
+    .crane-status{position:absolute;left:10px;bottom:28px;z-index:10;background:rgba(10,15,20,.88);border:1px solid var(--cyan);border-radius:5px;padding:4px 8px;font-size:8px;color:var(--cyan);font-weight:700;display:flex;align-items:center;gap:5px}.crane-status-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:pulse-anim 1.5s infinite}
+    .crane-status.done{border-color:var(--green);color:var(--green)}.crane-status.done .crane-status-dot{background:var(--green);animation:none}
+    .fatigue-counter{border-color:var(--red);box-shadow:0 0 18px rgba(239,68,68,.18)}.fatigue-counter .crane-label{color:var(--red)}.fatigue-status{border-color:var(--red);color:var(--red)}.fatigue-status .crane-status-dot{background:var(--red)}
+    .cctv-bottom{display:grid;grid-template-columns:1fr 320px;gap:12px}@media(max-width:900px){.cctv-bottom{grid-template-columns:1fr}}
+    .ptz-panel{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:16px;box-shadow:var(--shadow)}.ptz-title{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--text-muted);margin:0 0 12px;text-transform:uppercase}
+    .ptz-pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:4px;justify-content:center;margin-bottom:12px}.ptz-btn{border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);border-radius:6px;display:grid;place-items:center;font-size:16px;cursor:pointer;transition:all .15s}.ptz-btn:hover{background:var(--surface-3);border-color:var(--blue)}.ptz-btn:active{transform:scale(.95)}.ptz-btn.center{background:var(--blue);color:#fff;border-color:var(--blue)}.ptz-btn.center:hover{background:#1a5cc7}
+    .ptz-zoom{display:flex;gap:6px;justify-content:center;margin-bottom:12px}.ptz-zoom-btn{width:60px;height:32px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;transition:all .15s}.ptz-zoom-btn:hover{background:var(--surface-3)}.ptz-zoom-btn:active{transform:scale(.95)}
+    .ptz-preset-item{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid var(--border);border-radius:5px;margin-bottom:4px;font-size:10px;cursor:pointer;transition:background .15s}.ptz-preset-item:hover{background:var(--surface-3)}.ptz-preset-item.active{background:rgba(43,127,240,.06);border-color:rgba(43,127,240,.2)}.ptz-preset-name{color:var(--text);font-weight:600}.ptz-preset-go{color:var(--blue);font-size:9px;font-weight:700}
+    .detection-panel{background:var(--surface-1);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;max-height:400px}.detection-panel-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.detection-panel-head h3{margin:0;font-size:12px}.detection-count{font-size:9px;background:var(--red);color:#fff;padding:2px 7px;border-radius:10px;font-weight:700}
+    .detection-list{flex:1;overflow-y:auto;padding:8px}.detection-list::-webkit-scrollbar{width:4px}.detection-list::-webkit-scrollbar-thumb{background:var(--text-dim);border-radius:2px}.detection-item{display:flex;gap:8px;padding:8px;border:1px solid var(--border);border-radius:5px;margin-bottom:4px;cursor:pointer;transition:background .15s}.detection-item:hover{background:var(--surface-3)}.detection-icon{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex-shrink:0}.detection-icon.critical{background:rgba(239,68,68,.1);color:var(--red)}.detection-icon.warning{background:rgba(245,158,11,.1);color:var(--amber)}.detection-icon.info{background:rgba(59,130,246,.1);color:var(--blue)}.detection-body{flex:1;min-width:0}.detection-body strong{font-size:10px;display:block;margin-bottom:2px}.detection-meta{display:flex;justify-content:space-between;font-size:8px;color:var(--text-dim)}.detection-cam{color:var(--blue);font-family:'DM Mono',monospace}
+    .detection-empty{text-align:center;padding:32px;color:var(--text-dim);font-size:11px}
+    .ai-overlay{position:absolute;inset:0;pointer-events:none;z-index:5}.ai-box{position:absolute;border:2px solid;border-radius:3px;animation:ai-box-pulse 2s ease-in-out infinite}.ai-box.critical{border-color:var(--red);box-shadow:0 0 8px rgba(239,68,68,.4)}.ai-box.warning{border-color:var(--amber);box-shadow:0 0 8px rgba(245,158,11,.3)}.ai-box.info{border-color:var(--cyan);box-shadow:0 0 6px rgba(25,212,174,.3)}.ai-box.success{border-color:var(--green);box-shadow:0 0 6px rgba(34,197,94,.3)}@keyframes ai-box-pulse{0%,100%{opacity:1}50%{opacity:.7}}.ai-label{position:absolute;top:-18px;left:0;font-size:8px;font-weight:700;padding:2px 6px;border-radius:2px;color:#fff;white-space:nowrap}.ai-label.critical{background:var(--red)}.ai-label.warning{background:var(--amber)}.ai-label.info{background:var(--cyan)}.ai-label.success{background:var(--green)}.ai-conf{position:absolute;bottom:-14px;right:0;font-size:7px;color:rgba(255,255,255,.7);font-family:'DM Mono',monospace}
+    .map-expanded-overlay{position:fixed;inset:0;background:rgba(7,19,27,.88);z-index:3000;display:none;flex-direction:column;padding:20px}.map-expanded-overlay.open{display:flex}.map-expanded-head{display:flex;justify-content:space-between;align-items:center;color:var(--text);margin-bottom:12px}.map-expanded-head h3{margin:0;font-size:18px}.vehicle-close-btn{width:28px;height:28px;border:1px solid var(--border-strong);background:var(--surface-2);border-radius:6px;font-size:14px;color:var(--text-muted);display:grid;place-items:center;cursor:pointer}.vehicle-close-btn:hover{background:var(--surface-3);color:var(--text)}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark"><span></span><span></span><span></span></div><div><strong>MINESIGHT</strong><small>COMMAND CENTER</small></div></div>
+      <div class="site-selector" data-site-selector>
+        <button class="site-selector-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="site-dot" aria-hidden="true"></span><span class="site-selector-label"><span>OPERATIONS SITE</span><strong class="site-selector-name">Kalimantan Selatan</strong></span><i aria-hidden="true">⌄</i>
+        </button>
+        <div class="site-selector-list" role="listbox" aria-label="Select operations site"></div>
+      </div>
+      <nav>
+        <p class="nav-label">MAIN MENU</p>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-item" href="index.html#production"><span class="nav-icon">▥</span>Production</a>
+        <a class="nav-item" href="index.html#equipment"><span class="nav-icon">◈</span>Equipment Fleet</a>
+        <a class="nav-item" href="index.html#safety"><span class="nav-icon">◇</span>Safety & Health</a>
+        <a class="nav-item active" href="cctv.html"><span class="nav-icon">◉</span>CCTV AI Command<em>Live</em></a>
+        <p class="nav-label second">ANALYTICS</p>
+        <a class="nav-item" href="monitoring.html"><span class="nav-icon">✦</span>Management Insights</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-status"><span class="pulse"></span><div><strong>All systems operational</strong><small id="lastSyncTime">Last sync 14:32:08 WIB</small></div></div>
+        <div class="user-card"><div class="avatar" id="userAvatar">JD</div><div><strong id="userName">Julian Dewanto</strong><small id="userRole">Control Room Manager</small></div><button class="logout-btn" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out">⏻</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar" style="min-height:80px;border-bottom:1px solid var(--border)">
+        <div><div class="breadcrumb">COMMAND CENTER <span>/</span> CCTV AI</div><h1>CCTV AI Command Center</h1></div>
+        <div class="top-actions"><div class="live-indicator"><span></span>LIVE FEED <small id="camLiveCount">8 cameras</small></div><button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode"><span class="theme-icon">☀</span></button></div>
+      </header>
+
+      <div class="cam-status-bar" id="camStatusBar">
+        <div class="cam-stat"><span class="cam-status-dot online"></span><strong id="camOnline">7</strong><small>Online</small></div>
+        <div class="cam-stat"><span class="cam-status-dot degraded"></span><strong id="camDegraded">1</strong><small>Degraded</small></div>
+        <div class="cam-stat"><span class="cam-status-dot offline"></span><strong id="camOffline">0</strong><small>Offline</small></div>
+        <div class="cam-stat"><span class="cam-rec"><span class="cam-rec-dot"></span>REC</span><strong id="camRecording">7</strong><small>Recording</small></div>
+        <div class="cam-stat"><span style="color:var(--red);font-size:14px">⚡</span><strong id="aiDetectCount">0</strong><small>AI Detections</small></div>
+        <div class="cam-stat"><span style="color:var(--cyan);font-size:14px">⛏</span><strong id="totalScoops">0</strong><small>Scoops (CAM-001)</small></div>
+      </div>
+
+      <div class="cctv-topbar">
+        <div class="cctv-controls">
+          <button class="active-cctv" id="cctvAll">All (8)</button>
+          <button id="cctvArea">Area (5)</button>
+          <button id="cctvCabin">Cabin (3)</button>
+          <select id="cctvZone"><option value="">All Zones</option><option value="Pit Utara">Pit Utara</option><option value="Pit Selatan">Pit Selatan</option><option value="Haul Road">Haul Road</option><option value="Stockpile">Stockpile</option><option value="Workshop">Workshop</option></select>
+          <button id="cctvFullscreen">⛶ Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="cctv-grid" id="cctvGrid"></div>
+
+      <div class="cctv-bottom">
+        <div class="ptz-panel">
+          <div class="ptz-title">PTZ Controls — <span id="ptzCamName">Select a camera</span></div>
+          <div class="ptz-pad">
+            <div></div><button class="ptz-btn" data-action="tilt-up">▲</button><div></div>
+            <button class="ptz-btn" data-action="pan-left">◀</button><button class="ptz-btn center" data-action="preset" data-value="home">⊙</button><button class="ptz-btn" data-action="pan-right">▶</button>
+            <div></div><button class="ptz-btn" data-action="tilt-down">▼</button><div></div>
+          </div>
+          <div class="ptz-zoom"><button class="ptz-zoom-btn" data-action="zoom-out">−</button><button class="ptz-zoom-btn" data-action="zoom-in">+</button></div>
+          <div class="ptz-preset-list">
+            <div class="ptz-preset-item active" data-preset="Panoramic"><span class="ptz-preset-name">🏟 Panoramic</span><span class="ptz-preset-go">GO →</span></div>
+            <div class="ptz-preset-item" data-preset="Close-up"><span class="ptz-preset-name">🔍 Close-up</span><span class="ptz-preset-go">GO →</span></div>
+            <div class="ptz-preset-item" data-preset="Traffic View"><span class="ptz-preset-name">🚛 Traffic View</span><span class="ptz-preset-go">GO →</span></div>
+            <div class="ptz-preset-item" data-preset="Driver View"><span class="ptz-preset-name">👤 Driver View</span><span class="ptz-preset-go">GO →</span></div>
+          </div>
+        </div>
+        <div class="detection-panel">
+          <div class="detection-panel-head"><h3>AI Detection Events</h3><span class="detection-count" id="detCount">0</span></div>
+          <div class="detection-list" id="detectionList"></div>
+        </div>
+      </div>
+
+      <footer class="footer"><span>© 2026 MineSight Operations Platform</span><span><i class="footer-dot"></i> AI analytics active</span><span>v2.4.0 Enterprise</span></footer>
+    </main>
+  </div>
+
+  <div class="map-expanded-overlay" id="cctvFullscreenOverlay">
+    <div class="map-expanded-head"><h3 id="fsCamName">Camera Feed</h3><button class="vehicle-close-btn" id="cctvFsClose">✕</button></div>
+    <div style="flex:1;border-radius:8px;overflow:hidden;position:relative;background:#0a0f14" id="cctvFsContainer">
+      <video id="cctvFsVideo" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:contain"></video>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="site-selector.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const API_URL = location.protocol + '//' + location.host;
+    async function requireSession() {
+      const response = await window.fetch(API_URL + '/api/auth/me', { credentials: 'include' });
+      if (response.status === 401) { location.replace('login.html'); throw new Error('Unauthorized'); }
+      return response.json();
+    }
+
+    const $ = (sel) => document.querySelector(sel);
+    let cameras = [], detections = [], selectedCamId = null, currentFilter = 'all', currentZone = '', currentUser = null;
+
+    /* ── Theme ─────────────────────────────────────────── */
+    function isDark() { return document.documentElement.dataset.theme === 'dark'; }
+    function setTheme(t, persist = true) {
+      document.documentElement.dataset.theme = t;
+      const d = t === 'dark';
+      const btn = $('#themeToggle');
+      if (btn) { btn.title = d ? 'Switch to light mode' : 'Switch to dark mode'; btn.querySelector('.theme-icon').textContent = d ? '☾' : '☀'; }
+      if (persist) localStorage.setItem('minesight-theme', t);
+      showToast(d ? 'Dark mode aktif' : 'Light mode aktif');
+    }
+    const saved = localStorage.getItem('minesight-theme');
+    setTheme(saved === 'dark' ? 'dark' : 'light', false);
+    $('#themeToggle')?.addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+
+    function showToast(msg) { const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800); }
+
+    /* ── Render Camera Grid ────────────────────────────── */
+    function renderCameras() {
+      const grid = $('#cctvGrid');
+      let list = cameras;
+      if (currentFilter === 'area') list = list.filter(c => c.type === 'area');
+      else if (currentFilter === 'cabin') list = list.filter(c => c.type === 'cabin');
+      if (currentZone) list = list.filter(c => c.zone === currentZone);
+
+      grid.innerHTML = list.map(cam => {
+        const isLocal = cam.streamType === 'mp4';
+        return `<div class="cam-card ${cam.status === 'degraded' ? 'degraded' : ''} ${selectedCamId === cam.id ? 'selected' : ''}" data-cam-id="${cam.id}">
+          <div class="cam-video-wrap">
+            ${isLocal
+              ? `<video data-cam-id="${cam.id}" muted loop playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><source src="${cam.streamUrl}" type="video/mp4"></video>`
+              : cam.streamType === 'youtube'
+                ? `<iframe src="https://www.youtube.com/embed/${cam.youtubeId}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3&fs=0&disablekb=1" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="no-referrer-when-downgrade" style="position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none"></iframe><div style="position:absolute;right:0;bottom:0;width:155px;height:34px;background:linear-gradient(135deg,transparent,rgba(10,15,20,.95) 35%);z-index:3;pointer-events:none"></div>`
+                : ''
+            }
+            ${cam.id === 'CAM-001' && isLocal ? `
+              <div class="crane-counter" id="craneCounter">
+                <span class="crane-label">EXCAVATOR AI</span>
+                <span class="crane-count" id="scoopCount">0</span>
+                <span class="crane-sublabel">scoops detected</span>
+              </div>
+              <div class="crane-status" id="craneStatus"><span class="crane-status-dot"></span><span id="craneStatusText">Watching excavator…</span></div>
+            ` : cam.id === 'CAM-002' && isLocal ? `
+              <div class="crane-counter" id="cam2CounterBox"><span class="crane-label">HAUL ROAD AI</span><span class="crane-count" id="cam2CycleCount">0</span><span class="crane-sublabel">dump cycles</span></div>
+              <div class="crane-status" id="cam2CycleStatus"><span class="crane-status-dot"></span><span>OpenCV watching dump activity…</span></div>
+            ` : cam.id === 'CAM-004' && isLocal ? `
+              <div class="crane-counter fatigue-counter" id="fatigueCounter"><span class="crane-label">FATIGUE AI</span><span class="crane-count" id="fatigueCount">0</span><span class="crane-sublabel">alerts detected</span></div>
+              <div class="crane-status fatigue-status" id="fatigueStatus"><span class="crane-status-dot"></span><span id="fatigueStatusText">OpenCV scanning operator…</span></div>
+            ` : ''}
+          </div>
+          <div class="cam-head">
+            <div class="cam-head-left"><span class="cam-id">${cam.id}</span><span class="cam-name">${cam.name}</span></div>
+            <div class="cam-head-right">${cam.recording ? '<span class="cam-rec"><span class="cam-rec-dot"></span>REC</span>' : ''}<span class="cam-status-dot ${cam.status}"></span></div>
+          </div>
+          <div class="cam-foot">
+            <span class="cam-zone"><span class="cam-type-badge ${cam.type}">${cam.type === 'cabin' ? '🚛 KABIN' : '📍 AREA'}</span> ${cam.zone}</span>
+            <div class="cam-ai-tags">${(cam.aiFeatures || []).slice(0, 3).map(f => `<span class="cam-ai-tag">${f.replace(/-/g, ' ')}</span>`).join('')}</div>
+          </div>
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.cam-card').forEach(card => {
+        card.addEventListener('click', () => selectCamera(card.dataset.camId));
+        card.addEventListener('dblclick', () => openFullscreen(card.dataset.camId));
+      });
+
+      // Force-play all local videos and redraw boxes after DOM is ready
+      grid.querySelectorAll('video[data-cam-id]').forEach(v => {
+        v.currentTime = 0;
+        v.addEventListener('loadeddata', () => { v.play().catch(() => showToast('Klik video untuk mulai playback')); }, { once: true });
+        v.play().catch(() => {});
+      });
+
+      updateStatus();
+      setTimeout(() => { initMotionDetector(); renderAIDetections(); }, 300);
+    }
+
+    function selectCamera(id) {
+      selectedCamId = id;
+      const cam = cameras.find(c => c.id === id);
+      if (cam) { $('#ptzCamName').textContent = `${cam.id} — ${cam.name}`; }
+      document.querySelectorAll('.ptz-preset-item').forEach(p => p.classList.toggle('active', cam && p.dataset.preset === cam.preset));
+      renderCameras();
+    }
+
+    /* ── Status Bar ────────────────────────────────────── */
+    function updateStatus() {
+      $('#camOnline').textContent = cameras.filter(c => c.status === 'online').length;
+      $('#camDegraded').textContent = cameras.filter(c => c.status === 'degraded').length;
+      $('#camOffline').textContent = cameras.filter(c => c.status === 'offline').length;
+      $('#camRecording').textContent = cameras.filter(c => c.recording).length;
+      $('#camLiveCount').textContent = cameras.length + ' cameras';
+      $('#aiDetectCount').textContent = detections.length;
+    }
+
+    /* ── AI Detection Boxes ──────────────────────────── */
+    function renderAIDetections() {
+      const list = $('#detectionList');
+      const filtered = selectedCamId ? detections.filter(d => d.cameraId === selectedCamId) : detections;
+      if (!filtered.length) { list.innerHTML = '<div class="detection-empty">No detections for this camera</div>'; $('#detCount').textContent = '0'; return; }
+      list.innerHTML = filtered.slice(0, 15).map(det => {
+        const time = new Date(det.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        return `<div class="detection-item" data-det-id="${det.id}"><div class="detection-icon ${det.severity}">${det.severity === 'critical' ? '!' : det.severity === 'warning' ? '⚠' : 'ℹ'}</div><div class="detection-body"><strong>${det.label}</strong><div class="detection-meta"><span class="detection-cam">${det.cameraId}</span><span>${time}</span></div><div class="detection-meta"><span>Confidence</span><span style="font-family:'DM Mono',monospace">${det.confidence}%</span></div></div></div>`;
+      }).join('');
+      $('#detCount').textContent = filtered.length;
+    }
+
+    function addDetection(det) {
+      detections.unshift(det);
+      if (detections.length > 30) detections = detections.slice(0, 30);
+      renderAIDetections();
+      updateStatus();
+    }
+
+        /* ── Excavator CV Cycle Detection (CAM-001) ────── */
+    // Real-time computer vision:
+    // 1. Background subtraction via running average
+    // 2. Centroid tracking + angle calculation
+    // 3. Full swing detection: left->right->left = 1 cycle
+    let totalScoops = 0;
+    let _cvInstance = null;
+
+    function initMotionDetector() {
+      // Poll both camera timelines; the counter is matched to each video's playback.
+      function pollCamera(camId, counterId, totalId, videoSelector, label) {
+        const video = document.querySelector(videoSelector);
+        const currentTime = video ? video.currentTime : 0;
+        fetch(API_URL + '/api/cycles?camera=' + camId + '&t=' + currentTime, { credentials: 'include' }).then(r => r.json()).then(data => {
+          const count = data.count || 0;
+          const countEl = document.getElementById(counterId);
+          const totalEl = document.getElementById(totalId);
+          if (countEl && countEl.textContent !== String(count)) countEl.textContent = count;
+          if (totalEl && totalEl.textContent !== String(count)) totalEl.textContent = count;
+          const status = document.getElementById('craneStatusText');
+          if (camId === 'CAM-001' && status) status.textContent = count ? `OpenCV: ${count} cycles detected` : 'OpenCV watching excavator…';
+          if (camId === 'CAM-002') {
+            const cam2Counter = document.getElementById('cam2CycleCount');
+            const cam2Status = document.getElementById('cam2CycleStatus');
+            if (cam2Counter) cam2Counter.textContent = count;
+            if (cam2Status) cam2Status.textContent = count ? `OpenCV: ${count} dump cycles` : 'OpenCV watching dump activity…';
+          }
+        }).catch(() => {});
+      }
+      function poll() {
+        pollCamera('CAM-001', 'scoopCount', 'totalScoops', 'video[data-cam-id="CAM-001"]', 'Excavator');
+        pollCamera('CAM-002', 'cam2CycleCount', 'cam2TotalCycles', 'video[data-cam-id="CAM-002"]', 'Haul Road');
+        const cam4Video = document.querySelector('video[data-cam-id="CAM-004"]');
+        const cam4Time = cam4Video ? cam4Video.currentTime : 0;
+        fetch(API_URL + '/api/fatigue?t=' + cam4Time, { credentials: 'include' }).then(r => r.json()).then(data => {
+          const count = data.count || 0;
+          const counter = document.getElementById('fatigueCount');
+          const status = document.getElementById('fatigueStatusText');
+          if (counter) counter.textContent = count;
+          if (status) status.textContent = count ? `⚠ ${count} possible fatigue event${count > 1 ? 's' : ''}` : 'OpenCV scanning operator…';
+        }).catch(() => {});
+        setTimeout(poll, 2000);
+      }
+      poll();
+    }
+
+    /* ── Fullscreen ────────────────────────────────────── */
+    function openFullscreen(camId) {
+      const cam = cameras.find(c => c.id === camId);
+      if (!cam) return;
+      $('#fsCamName').textContent = `${cam.id} — ${cam.name}`;
+      const video = $('#cctvFsVideo');
+      if (cam.streamType === 'mp4') { video.src = cam.streamUrl; video.play().catch(() => {}); }
+      else { video.src = ''; }
+      $('#cctvFullscreenOverlay').classList.add('open');
+    }
+
+    /* ── PTZ ───────────────────────────────────────────── */
+    document.querySelectorAll('.ptz-btn').forEach(btn => btn.addEventListener('click', async () => {
+      if (!selectedCamId) return showToast('Pilih kamera dulu');
+      try { await fetch(`${API_URL}/api/cameras/${selectedCamId}/ptz`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ action: btn.dataset.action, value: btn.dataset.value || null }) }); showToast(`PTZ: ${btn.dataset.action}`); } catch (e) { showToast('PTZ: demo mode'); }
+    }));
+    document.querySelectorAll('.ptz-zoom-btn').forEach(btn => btn.addEventListener('click', async () => {
+      if (!selectedCamId) return showToast('Pilih kamera dulu');
+      try { await fetch(`${API_URL}/api/cameras/${selectedCamId}/ptz`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ action: btn.dataset.action }) }); showToast(`PTZ: ${btn.dataset.action}`); } catch (e) { showToast('PTZ: demo mode'); }
+    }));
+    document.querySelectorAll('.ptz-preset-item').forEach(item => item.addEventListener('click', async () => {
+      if (!selectedCamId) return showToast('Pilih kamera dulu');
+      document.querySelectorAll('.ptz-preset-item').forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+      try { await fetch(`${API_URL}/api/cameras/${selectedCamId}/ptz`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ action: 'preset', value: item.dataset.preset }) }); } catch (e) {}
+      showToast(`Preset: ${item.dataset.preset}`);
+    }));
+
+    /* ── Filters ───────────────────────────────────────── */
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.cctv-controls button').forEach(b => b.classList.remove('active-cctv'));
+      const id = { all: 'cctvAll', area: 'cctvArea', cabin: 'cctvCabin' }[f];
+      if (id) $(`#${id}`)?.classList.add('active-cctv');
+      renderCameras();
+    }
+    $('#cctvAll')?.addEventListener('click', () => setFilter('all'));
+    $('#cctvArea')?.addEventListener('click', () => setFilter('area'));
+    $('#cctvCabin')?.addEventListener('click', () => setFilter('cabin'));
+    $('#cctvZone')?.addEventListener('change', e => { currentZone = e.target.value; renderCameras(); });
+    $('#cctvFullscreen')?.addEventListener('click', () => { if (selectedCamId) openFullscreen(selectedCamId); });
+    $('#cctvFsClose')?.addEventListener('click', () => $('#cctvFullscreenOverlay').classList.remove('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#cctvFullscreenOverlay')?.classList.remove('open'); });
+
+    /* ── Load + Socket ─────────────────────────────────── */
+    async function loadCameras() {
+      try {
+        const camsRes = await fetch(`${API_URL}/api/cameras`, { credentials: 'include' });
+        if (camsRes.status === 401) { location.replace('login.html'); return; }
+        const detsRes = await fetch(`${API_URL}/api/ai/detections`, { credentials: 'include' });
+        cameras = camsRes.ok ? await camsRes.json() : [];
+        detections = detsRes.ok ? await detsRes.json() : [];
+      } catch (e) {
+        cameras = [
+          { id: 'CAM-001', name: 'Pit Utara - Excavator Zone', zone: 'Pit Utara', status: 'online', type: 'area', streamType: 'mp4', streamUrl: '/videos/excavator.mp4', recording: true, aiFeatures: ['excavator-tracking', 'scoop-counting'], preset: 'Panoramic' },
+          { id: 'CAM-002', name: 'Pit Utara - Haul Road', zone: 'Pit Utara', status: 'online', type: 'area', streamType: 'mp4', streamUrl: '/videos/haulroad.mp4', recording: true, aiFeatures: ['traffic-monitoring', 'speed-detection'], preset: 'Traffic View' },
+          { id: 'CAM-003', name: 'Pit Selatan', zone: 'Pit Selatan', status: 'online', type: 'area', streamType: 'mp4', streamUrl: '/videos/excavator.mp4', recording: true, aiFeatures: ['dust-monitoring'], preset: 'Wide Angle' },
+          { id: 'CAM-004', name: 'DT-012 Kabin Depan', zone: 'Haul Road', status: 'online', type: 'cabin', streamType: 'mp4', streamUrl: '/videos/kabindepan.mp4', recording: true, aiFeatures: ['driver-monitoring', 'fatigue-detection'], preset: 'Driver View' },
+          { id: 'CAM-005', name: 'EX-001 Kabin Operator', zone: 'Pit Utara', status: 'online', type: 'cabin', streamType: 'mp4', streamUrl: '/videos/excavator.mp4', recording: true, aiFeatures: ['operator-alertness'], preset: 'Operator View' },
+          { id: 'CAM-006', name: 'Stockpile Monitoring', zone: 'Stockpile', status: 'online', type: 'area', streamType: 'mp4', streamUrl: '/videos/excavator.mp4', recording: true, aiFeatures: ['material-counting'], preset: 'Panoramic' },
+          { id: 'CAM-007', name: 'Workshop Area', zone: 'Workshop', status: 'online', type: 'area', streamType: 'mp4', streamUrl: '/videos/excavator.mp4', recording: true, aiFeatures: ['safety-equipment'], preset: 'Workshop View' },
+          { id: 'CAM-008', name: 'DT-042 Kabin Depan', zone: 'Pit Utara', status: 'degraded', type: 'cabin', streamType: 'mp4', streamUrl: '/videos/excavator.mp4', recording: false, aiFeatures: ['fatigue-detection'], preset: 'Driver View' }
+        ];
+        detections = [];
+      }
+    }
+
+    function applyCycleUpdate(event) {
+      if (!event || event.type !== 'cycle:detected') return;
+      totalScoops = Number(event.cycle || totalScoops + 1);
+      const count = document.getElementById('scoopCount');
+      const total = document.getElementById('totalScoops');
+      if (count) count.textContent = totalScoops;
+      if (total) total.textContent = totalScoops;
+      const status = document.getElementById('craneStatusText');
+      const box = document.getElementById('craneStatus');
+      if (status) status.textContent = `Cycle #${totalScoops} complete ✓`;
+      if (box) box.classList.add('done');
+      setTimeout(() => { if (box) box.classList.remove('done'); if (status) status.textContent = 'YOLO tracking excavator…'; }, 2500);
+      showToast(`⛏ YOLO: cycle #${totalScoops} — scoop + dump complete`);
+      addDetection({ id: Date.now(), cameraId: 'CAM-001', type: 'cycle-detected', label: `Cycle #${totalScoops} — scoop + dump complete`, severity: 'info', timestamp: new Date().toISOString(), confidence: Math.round((event.confidence || .94) * 100) });
+    }
+
+    function connectSocket() {
+      if (!window.io) return;
+      const socket = io(API_URL, { transports: ['websocket', 'polling'], withCredentials: true });
+      socket.on('cameras:init', cams => { cameras = cams; renderCameras(); });
+      socket.on('ai:detections:init', dets => { detections = dets; renderAIDetections(); updateStatus(); });
+      socket.on('ai:detection', det => { addDetection(det); showToast(`AI: ${det.label}`); });
+      socket.on('cycle:state', event => {
+        const labels = { digging: 'YOLO: bucket digging…', lifting: 'YOLO: lifting filled bucket…', swinging: 'YOLO: swinging to dump truck…', dumping: 'YOLO: dumping material…', idle: 'YOLO: waiting for next cycle…' };
+        const status = document.getElementById('craneStatusText');
+        if (status) status.textContent = labels[event.state] || 'YOLO tracking excavator…';
+      });
+      socket.on('cycle:detected', applyCycleUpdate);
+      socket.on('camera:update', cam => { const i = cameras.findIndex(c => c.id === cam.id); if (i >= 0) Object.assign(cameras[i], cam); renderCameras(); });
+    }
+
+    /* ── Init ──────────────────────────────────────────── */
+    requireSession().then(({ user }) => {
+      currentUser = user;
+      const avatar = document.getElementById('userAvatar');
+      const nameEl = document.getElementById('userName');
+      const roleEl = document.getElementById('userRole');
+      if (avatar && user.display_name) avatar.textContent = user.display_name.split(' ').map(w => w[0]).join('').slice(0, 2);
+      if (nameEl && user.display_name) nameEl.textContent = user.display_name;
+      if (roleEl && user.role) roleEl.textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+      loadCameras().then(() => { connectSocket(); setTimeout(renderCameras, 100); });
+    }).catch(() => { location.replace('login.html'); });
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => { await fetch(API_URL + '/api/auth/logout', { method: 'POST', credentials: 'include' }); location.replace('login.html'); });
+    document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => { document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); item.classList.add('active'); }));
+
+    // ── Site Selector Integration ──────────────────────
+    document.addEventListener('minesight:sitechange', (e) => {
+      const site = e.detail.site;
+      if (!site) return;
+
+      // Reset camera-derived state when the operational site changes.
+      selectedCamId = null;
+      currentFilter = 'all';
+      currentZone = '';
+      const zoneSelect = $('#cctvZone');
+      if (zoneSelect) zoneSelect.value = '';
+      detections = [];
+      setFilter('all');
+      $('#ptzCamName').textContent = 'Select a camera';
+      $('#aiDetectCount').textContent = '0';
+      $('#detCount').textContent = '0';
+      $('#camLiveCount').textContent = (site.cameras || cameras.length) + ' cameras';
+      showToast('CCTV site context: ' + site.name);
+    });
+  })();
+  </script>
+</body>
+</html>
